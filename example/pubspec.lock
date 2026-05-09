@@ -213,7 +213,7 @@ packages:
   sfrb:
     dependency: "direct main"
     description:
-      path: ".."
+      path: "../build/sdk_release"
       relative: true
     source: path
     version: "0.0.1"

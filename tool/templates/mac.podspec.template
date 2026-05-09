@@ -1,0 +1,48 @@
+#
+# LibName SDK - iOS/macOS Podspec
+# Uses xcframework distribution, script_phase extracts .a and uses -force_load to ensure dlsym availability
+#
+# Usage:
+# 1. Place xcframework file in Frameworks/ directory
+# 2. Classes/ directory contains EnforceBundling.swift
+#
+
+Pod::Spec.new do |spec|
+  spec.name          = '@LIB_NAME@'
+  spec.version       = '@SDK_VERSION@'
+  spec.license       = { :file => '../LICENSE' }
+  spec.homepage      = 'https://example.com'
+  spec.authors       = { 'Your Name' => 'your-email@example.com' }
+  spec.summary       = 'iOS/macOS Flutter bindings for @LIB_NAME@'
+
+  spec.source              = { :path => '.' }
+  spec.source_files        = 'Classes/**/*'
+  spec.public_header_files = 'Classes/**/*.h'
+  spec.vendored_frameworks = 'Frameworks/@LIB_NAME@.xcframework'
+
+  # flutter_rust_bridge uses dlsym(RTLD_DEFAULT, ...) to find FFI symbols at runtime
+  # Default linker loads on demand, unused Rust symbols are stripped
+  # Requires -force_load to ensure all symbols are linked into main binary
+  #
+  # Solution:
+  # 1. script_phase: Extract .a from xcframework to a deterministic path before compilation
+  #    Declare output_files so Xcode knows this file is produced by the script, avoiding "build input not found"
+  # 2. -force_load points to the extracted .a file
+  # 3. Set both pod_target_xcconfig and user_target_xcconfig to work in both modes
+  spec.script_phase = {
+    :name => 'Extract Rust static library',
+    :script => 'mkdir -p "${PODS_CONFIGURATION_BUILD_DIR}/@LIB_NAME@" && cp "${PODS_XCFRAMEWORKS_BUILD_DIR}/@LIB_NAME@/@LIB_NAME@.framework/@LIB_NAME@" "${PODS_CONFIGURATION_BUILD_DIR}/@LIB_NAME@/lib@LIB_NAME@.a"',
+    :execution_position => :before_compile,
+    :output_files => ['${PODS_CONFIGURATION_BUILD_DIR}/@LIB_NAME@/lib@LIB_NAME@.a'],
+  }
+  spec.pod_target_xcconfig = {
+    'OTHER_LDFLAGS' => '-force_load ${PODS_CONFIGURATION_BUILD_DIR}/@LIB_NAME@/lib@LIB_NAME@.a',
+    'DEFINES_MODULE' => 'YES',
+  }
+  spec.user_target_xcconfig = {
+    'OTHER_LDFLAGS' => '-force_load ${PODS_CONFIGURATION_BUILD_DIR}/@LIB_NAME@/lib@LIB_NAME@.a',
+  }
+
+  spec.ios.deployment_target = '11.0'
+  spec.osx.deployment_target = '10.11'
+end
