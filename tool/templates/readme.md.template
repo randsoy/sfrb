@@ -1,0 +1,60 @@
+# @LIB_NAME@ SDK
+
+Prebuilt Flutter SDK, no Rust environment required.
+
+## Integration
+
+### 1. Local path dependency
+
+In your project's `pubspec.yaml`:
+
+```yaml
+dependencies:
+  @LIB_NAME@:
+    path: /path/to/sdk_release
+```
+
+### 2. Git dependency
+
+```yaml
+dependencies:
+  @LIB_NAME@:
+    git:
+      url: https://github.com/yourrepo/@LIB_NAME@-sdk.git
+      ref: main
+```
+
+### 3. Private Pub repository
+
+After publishing to private pub repository:
+
+```yaml
+dependencies:
+  @LIB_NAME@: ^@SDK_VERSION@
+```
+
+## Usage Example
+
+```dart
+import 'package:@LIB_NAME@/@LIB_NAME@.dart';
+
+void main() async {
+  await @LIB_NAME@.init();
+  
+  // Use SDK features
+  // ...
+}
+```
+
+## Supported Platforms
+
+- Android (armeabi-v7a, arm64-v8a, x86_64)
+- iOS (xcframework)
+- macOS (dylib/framework)
+- Linux (so)
+- Windows (dll)
+
+## Notes
+
+- This SDK contains prebuilt binaries, no Rust source code included
+- Ensure target platform architecture matches the provided libraries

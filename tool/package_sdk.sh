@@ -102,7 +102,7 @@ fi
 
 # Create build.gradle without cargokit (regardless of whether libraries exist)
 mkdir -p "$OUT/android"
-cat > "$OUT/android/build.gradle" << EOF
+cat > "$OUT/android/build.gradle" << EOFGRADLE
 // ${LIB_NAME} SDK - Prebuilt Binaries (No Rust/CargoKit)
 
 group 'com.example.${LIB_NAME}'
@@ -149,14 +149,14 @@ android {
         }
     }
 }
-EOF
+EOFGRADLE
 
 # Create AndroidManifest.xml
 mkdir -p "$OUT/android/src/main"
-cat > "$OUT/android/src/main/AndroidManifest.xml" << 'EOF'
+cat > "$OUT/android/src/main/AndroidManifest.xml" << 'EOFMANIFEST'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 </manifest>
-EOF
+EOFMANIFEST
 
 echo "✔ Android build.gradle created (no cargokit)"
 
@@ -300,70 +300,16 @@ rm -rf "$OUT/tool" 2>/dev/null || true
 # =========================
 # 9. Create usage documentation
 # =========================
-cat > "$OUT/README_SDK.md" <<EOF
-# ${LIB_NAME} SDK
+echo "📝 Creating README_SDK.md..."
 
-Prebuilt Flutter SDK, no Rust environment required.
-
-## Integration
-
-### 1. Local path dependency
-
-In your project's \`pubspec.yaml\`:
-
-```yaml
-dependencies:
-  ${LIB_NAME}:
-    path: /path/to/sdk_release
-```
-
-### 2. Git dependency
-
-```yaml
-dependencies:
-  ${LIB_NAME}:
-    git:
-      url: https://github.com/yourrepo/${LIB_NAME}-sdk.git
-      ref: main
-```
-
-### 3. Private Pub repository
-
-After publishing to private pub repository:
-
-```yaml
-dependencies:
-  ${LIB_NAME}: ^0.0.1
-```
-
-## Usage Example
-
-```dart
-import 'package:${LIB_NAME}/${LIB_NAME}.dart';
-
-void main() async {
-  await ${LIB_NAME}.init();
-  
-  // Use SDK features
-  // ...
-}
-```
-
-## Supported Platforms
-
-- Android (armeabi-v7a, arm64-v8a, x86_64)
-- iOS (xcframework)
-- macOS (dylib/framework)
-- Linux (so)
-- Windows (dll)
-
-## Notes
-
-- This SDK contains prebuilt binaries, no Rust source code included
-- Ensure target platform architecture matches the provided libraries
-EOF
-
-echo "✔ README_SDK.md created"
+# Generate README from template
+if [ -f "$ROOT/tool/templates/readme.md.template" ]; then
+  sed -e "s/@LIB_NAME@/$LIB_NAME/g" -e "s/@SDK_VERSION@/$SDK_VERSION/g" \
+      "$ROOT/tool/templates/readme.md.template" > "$OUT/README_SDK.md"
+  echo "✔ README_SDK.md created"
+else
+  echo "⚠️ README template not found"
+fi
 
 # =========================
 # 10. Output structure verification
